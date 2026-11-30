@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Services Pakistan</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #1f2937;
+      padding-bottom: 76px;
+    }
+
+    header {
+      background-color: #0f766e;
+      color: #ffffff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    main {
+      padding: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: #0f766e;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #374151;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #6b7280;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #0f766e;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Local Services Pakistan</h1>
+    <p>قریبی دکانیں، کاریگر اور ضروری سروسز</p>
+  </header>
+
+  <main id="app-view">
+    <section class="card">
+      <h2>خوش آمدید</h2>
+      <p>یہ Local Services Pakistan کا بنیادی ہوم صفحہ ہے۔ اگلے مراحل میں ہم سرچ، کیٹیگریز، لوکیشن اور تمام فیچرز الگ الگ فائلوں میں شامل کریں گے۔</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="بنیادی نیویگیشن">
+    <button class="nav-btn active" type="button" data-tab="home">Home</button>
+    <button class="nav-btn" type="button" data-tab="explore">Explore</button>
+    <button class="nav-btn" type="button" data-tab="map">Map</button>
+    <button class="nav-btn" type="button" data-tab="favorites">Favorites</button>
+    <button class="nav-btn" type="button" data-tab="profile">Profile</button>
+  </nav>
+</body>
+</html>
