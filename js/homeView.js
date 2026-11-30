@@ -1,4 +1,5 @@
 import { renderSearchAndCategories } from "./categoriesSection.js";
+import { createSearchState, attachSearchListener } from "./searchFilter.js";
 
 const TAB_INFO = {
   explore: {
@@ -19,6 +20,20 @@ const TAB_INFO = {
   }
 };
 
+function updateSearchSummary(state) {
+  const statusEl = document.getElementById("search-summary-text");
+  if (!statusEl) return;
+
+  const catPart = state.categoryLabel
+    ? `کیٹیگری: ${state.categoryLabel}`
+    : "کیٹیگری: کوئی نہیں";
+  const queryPart = state.query
+    ? `تلاش: "${state.query}"`
+    : "تلاش: خالی";
+
+  statusEl.textContent = `${catPart} | ${queryPart}`;
+}
+
 export function renderTabView(tabName) {
   const container = document.getElementById("app-view");
   if (!container) return;
@@ -26,22 +41,28 @@ export function renderTabView(tabName) {
   container.innerHTML = "";
 
   if (tabName === "home") {
+    const searchState = createSearchState();
+
     const statusBanner = document.createElement("section");
     statusBanner.className = "card";
     statusBanner.innerHTML = `
-      <h2>منتخب کیٹیگری</h2>
-      <p id="selected-category-text">ابھی کوئی کیٹیگری منتخب نہیں کی گئی۔</p>
+      <h2>موجودہ تلاش کی حالت</h2>
+      <p id="search-summary-text">کیٹیگری: کوئی نہیں | تلاش: خالی</p>
     `;
 
     const searchAndCats = renderSearchAndCategories((selectedCat) => {
-      const statusEl = document.getElementById("selected-category-text");
-      if (statusEl) {
-        statusEl.textContent = `منتخب کیٹیگری: ${selectedCat.label}`;
-      }
+      searchState.categoryId = selectedCat.id;
+      searchState.categoryLabel = selectedCat.label;
+      updateSearchSummary(searchState);
     });
 
     container.appendChild(searchAndCats);
     container.appendChild(statusBanner);
+
+    const searchInput = document.getElementById("home-search-input");
+    attachSearchListener(searchInput, searchState, (updatedState) => {
+      updateSearchSummary(updatedState);
+    });
     return;
   }
 
