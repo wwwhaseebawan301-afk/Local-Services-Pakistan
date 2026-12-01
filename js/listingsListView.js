@@ -1,4 +1,5 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
+import { renderReviewsPanel } from "./reviewSectionView.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -38,7 +39,11 @@ export function renderListingsSection(
 ) {
   if (!container) return;
 
-  const { favoriteIds = new Set(), onToggleFavorite = null } = options;
+  const {
+    favoriteIds = new Set(),
+    onToggleFavorite = null,
+    authState = null
+  } = options;
   const filtered = filterListings(listings, searchState);
 
   const section = document.createElement("section");
@@ -79,23 +84,47 @@ export function renderListingsSection(
           ? `<p style="margin: 0 0 6px; font-size: 0.9rem;">${item.description}</p>`
           : ""
       }
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
         <span style="font-size: 0.85rem; color: #0f766e;">
           ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
         </span>
-        <button type="button" class="fav-toggle-btn" style="background: ${
-          isFav ? "#fef3c7" : "#f3f4f6"
-        }; color: ${
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="reviews-toggle-btn" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
+            ریویوز
+          </button>
+          <button type="button" class="fav-toggle-btn" style="background: ${
+            isFav ? "#fef3c7" : "#f3f4f6"
+          }; color: ${
       isFav ? "#b45309" : "#374151"
     }; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
-          ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
-        </button>
+            ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
+          </button>
+        </div>
       </div>
+      <div class="reviews-panel-mount"></div>
     `;
 
     const favBtn = itemCard.querySelector(".fav-toggle-btn");
     if (favBtn && typeof onToggleFavorite === "function") {
       favBtn.addEventListener("click", () => onToggleFavorite(item, favBtn));
+    }
+
+    const reviewsBtn = itemCard.querySelector(".reviews-toggle-btn");
+    const reviewsMount = itemCard.querySelector(".reviews-panel-mount");
+    let isReviewsOpen = false;
+
+    if (reviewsBtn && reviewsMount) {
+      reviewsBtn.addEventListener("click", async () => {
+        if (isReviewsOpen) {
+          reviewsMount.innerHTML = "";
+          isReviewsOpen = false;
+          reviewsBtn.textContent = "ریویوز";
+          return;
+        }
+        isReviewsOpen = true;
+        reviewsBtn.textContent = "بند کریں";
+        await renderReviewsPanel(reviewsMount, item, authState);
+      });
     }
 
     section.appendChild(itemCard);
