@@ -92,7 +92,8 @@ export function renderTabView(tabName, authState = null) {
       listMount.innerHTML = "";
       renderListingsSection(listMount, allListings, searchState, {
         favoriteIds,
-        onToggleFavorite: handleToggleFavorite
+        onToggleFavorite: handleToggleFavorite,
+        authState
       });
     };
 
