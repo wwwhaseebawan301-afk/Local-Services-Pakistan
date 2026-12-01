@@ -4,6 +4,8 @@ import { renderProfileSection } from "./profileView.js";
 import { getAllListings } from "./listingService.js";
 import { renderAddListingSection } from "./addListingView.js";
 import { renderListingsSection } from "./listingsListView.js";
+import { getUserFavorites, toggleFavoriteListing } from "./favoriteService.js";
+import { renderFavoritesSection } from "./favoritesView.js";
 
 const TAB_INFO = {
   explore: {
@@ -13,10 +15,6 @@ const TAB_INFO = {
   map: {
     title: "نقشہ (Map)",
     description: "یہاں لوکیشن اور نقشے کا حصہ آئندہ مرحلے میں شامل کیا جائے گا۔"
-  },
-  favorites: {
-    title: "پسندیدہ (Favorites)",
-    description: "یہاں آپ کی محفوظ کردہ دکانیں اور سروسز دکھائی جائیں گی۔"
   }
 };
 
@@ -45,9 +43,15 @@ export function renderTabView(tabName, authState = null) {
     return;
   }
 
+  if (tabName === "favorites") {
+    renderFavoritesSection(container, authState);
+    return;
+  }
+
   if (tabName === "home") {
     const searchState = createSearchState();
     let allListings = [];
+    let favoriteIds = new Set();
 
     const statusBanner = document.createElement("section");
     statusBanner.className = "card";
@@ -63,10 +67,33 @@ export function renderTabView(tabName, authState = null) {
     const addListingMount = document.createElement("div");
     addListingMount.id = "home-add-listing-mount";
 
+    const handleToggleFavorite = async (item, btn) => {
+      if (!authState || !authState.user) {
+        alert("پسندیدہ میں محفوظ کرنے کے لیے پہلے Profile ٹیب سے لاگ ان کریں۔");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const res = await toggleFavoriteListing(authState.user.uid, item);
+        if (res.saved) {
+          favoriteIds.add(item.id);
+        } else {
+          favoriteIds.delete(item.id);
+        }
+        refreshListView();
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
+      }
+    };
+
     const refreshListView = () => {
       updateSearchSummary(searchState);
       listMount.innerHTML = "";
-      renderListingsSection(listMount, allListings, searchState);
+      renderListingsSection(listMount, allListings, searchState, {
+        favoriteIds,
+        onToggleFavorite: handleToggleFavorite
+      });
     };
 
     const searchAndCats = renderSearchAndCategories((selectedCat) => {
@@ -99,9 +126,15 @@ export function renderTabView(tabName, authState = null) {
       refreshListView();
     });
 
-    getAllListings()
-      .then((items) => {
+    const loadFavsPromise =
+      authState && authState.user
+        ? getUserFavorites(authState.user.uid).catch(() => [])
+        : Promise.resolve([]);
+
+    Promise.all([getAllListings(), loadFavsPromise])
+      .then(([items, favs]) => {
         allListings = items;
+        favoriteIds = new Set(favs.map((f) => f.listingId || f.id));
         const statusMsg = document.getElementById("listings-status-msg");
         if (statusMsg) statusMsg.textContent = "لسٹنگز تیار ہیں۔";
         refreshListView();
