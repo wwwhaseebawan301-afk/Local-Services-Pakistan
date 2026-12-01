@@ -22,8 +22,8 @@ export async function registerUser({ fullName, email, password, role }) {
 
   const userProfile = {
     uid: user.uid,
-    fullName: fullName.trim(),
-    email: email.trim().toLowerCase(),
+    fullName: String(fullName || "").trim(),
+    email: String(email || "").trim().toLowerCase(),
     role: role || "customer",
     showPhonePublicly: false,
     createdAt: serverTimestamp()
@@ -43,8 +43,12 @@ export async function logoutUser() {
 }
 
 export async function getUserProfile(uid) {
-  const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
-  return snap.exists() ? snap.data() : null;
+  try {
+    const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
+    return snap.exists() ? snap.data() : null;
+  } catch (err) {
+    return null;
+  }
 }
 
 export function watchAuthState(callback) {
