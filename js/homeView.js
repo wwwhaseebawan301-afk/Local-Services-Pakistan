@@ -1,5 +1,6 @@
 import { renderSearchAndCategories } from "./categoriesSection.js";
 import { createSearchState, attachSearchListener } from "./searchFilter.js";
+import { renderProfileSection } from "./profileView.js";
 
 const TAB_INFO = {
   explore: {
@@ -13,10 +14,6 @@ const TAB_INFO = {
   favorites: {
     title: "پسندیدہ (Favorites)",
     description: "یہاں آپ کی محفوظ کردہ دکانیں اور سروسز دکھائی جائیں گی۔"
-  },
-  profile: {
-    title: "پروفائل (Profile)",
-    description: "یہاں اکاؤنٹ، زبان اور سیٹنگز کا حصہ آئندہ مرحلے میں شامل کیا جائے گا۔"
   }
 };
 
@@ -34,11 +31,16 @@ function updateSearchSummary(state) {
   statusEl.textContent = `${catPart} | ${queryPart}`;
 }
 
-export function renderTabView(tabName) {
+export function renderTabView(tabName, authState = null) {
   const container = document.getElementById("app-view");
   if (!container) return;
 
   container.innerHTML = "";
+
+  if (tabName === "profile") {
+    renderProfileSection(container, authState);
+    return;
+  }
 
   if (tabName === "home") {
     const searchState = createSearchState();
