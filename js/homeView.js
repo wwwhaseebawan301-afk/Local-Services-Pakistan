@@ -6,6 +6,7 @@ import { renderAddListingSection } from "./addListingView.js";
 import { renderListingsSection } from "./listingsListView.js";
 import { getUserFavorites, toggleFavoriteListing } from "./favoriteService.js";
 import { renderFavoritesSection } from "./favoritesView.js";
+import { renderCityFilterSection, filterByCity } from "./locationFilter.js";
 
 const TAB_INFO = {
   explore: {
@@ -18,10 +19,11 @@ const TAB_INFO = {
   }
 };
 
-function updateSearchSummary(state) {
+function updateSearchSummary(state, selectedCity = "") {
   const statusEl = document.getElementById("search-summary-text");
   if (!statusEl) return;
 
+  const cityPart = selectedCity ? `شہر: ${selectedCity}` : "شہر: تمام";
   const catPart = state.categoryLabel
     ? `کیٹیگری: ${state.categoryLabel}`
     : "کیٹیگری: تمام";
@@ -29,7 +31,7 @@ function updateSearchSummary(state) {
     ? `تلاش: "${state.query}"`
     : "تلاش: خالی";
 
-  statusEl.textContent = `${catPart} | ${queryPart}`;
+  statusEl.textContent = `${cityPart} | ${catPart} | ${queryPart}`;
 }
 
 export function renderTabView(tabName, authState = null) {
@@ -52,12 +54,16 @@ export function renderTabView(tabName, authState = null) {
     const searchState = createSearchState();
     let allListings = [];
     let favoriteIds = new Set();
+    let selectedCity = "";
+
+    const cityFilterMount = document.createElement("div");
+    cityFilterMount.id = "home-city-filter-mount";
 
     const statusBanner = document.createElement("section");
     statusBanner.className = "card";
     statusBanner.innerHTML = `
       <h2>موجودہ تلاش کی حالت</h2>
-      <p id="search-summary-text">کیٹیگری: تمام | تلاش: خالی</p>
+      <p id="search-summary-text">شہر: تمام | کیٹیگری: تمام | تلاش: خالی</p>
       <p id="listings-status-msg" style="margin-top: 6px; font-size: 0.85rem; color: #4b5563;">لسٹنگز لوڈ ہو رہی ہیں...</p>
     `;
 
@@ -80,17 +86,29 @@ export function renderTabView(tabName, authState = null) {
         } else {
           favoriteIds.delete(item.id);
         }
-        refreshListView();
+        refreshListView(false);
       } catch (err) {
         alert(err.message);
         btn.disabled = false;
       }
     };
 
-    const refreshListView = () => {
-      updateSearchSummary(searchState);
+    const refreshCityFilter = () => {
+      cityFilterMount.innerHTML = "";
+      renderCityFilterSection(cityFilterMount, allListings, selectedCity, (newCity) => {
+        selectedCity = newCity;
+        refreshListView(false);
+      });
+    };
+
+    const refreshListView = (shouldRefreshCityOptions = false) => {
+      if (shouldRefreshCityOptions) {
+        refreshCityFilter();
+      }
+      updateSearchSummary(searchState, selectedCity);
+      const cityFilteredListings = filterByCity(allListings, selectedCity);
       listMount.innerHTML = "";
-      renderListingsSection(listMount, allListings, searchState, {
+      renderListingsSection(listMount, cityFilteredListings, searchState, {
         favoriteIds,
         onToggleFavorite: handleToggleFavorite,
         authState
@@ -105,26 +123,29 @@ export function renderTabView(tabName, authState = null) {
         searchState.categoryId = selectedCat.id;
         searchState.categoryLabel = selectedCat.label;
       }
-      refreshListView();
+      refreshListView(false);
     });
 
     container.appendChild(searchAndCats);
+    container.appendChild(cityFilterMount);
     container.appendChild(statusBanner);
     container.appendChild(listMount);
     container.appendChild(addListingMount);
+
+    refreshCityFilter();
 
     renderAddListingSection(addListingMount, authState, async () => {
       const statusMsg = document.getElementById("listings-status-msg");
       if (statusMsg) statusMsg.textContent = "لسٹ تازہ ہو رہی ہے...";
       allListings = await getAllListings();
       if (statusMsg) statusMsg.textContent = "تازہ ترین لسٹنگز لوڈ ہو چکی ہیں۔";
-      refreshListView();
+      refreshListView(true);
     });
 
     const searchInput = document.getElementById("home-search-input");
     attachSearchListener(searchInput, searchState, (updatedState) => {
       searchState.query = updatedState.query;
-      refreshListView();
+      refreshListView(false);
     });
 
     const loadFavsPromise =
@@ -138,7 +159,7 @@ export function renderTabView(tabName, authState = null) {
         favoriteIds = new Set(favs.map((f) => f.listingId || f.id));
         const statusMsg = document.getElementById("listings-status-msg");
         if (statusMsg) statusMsg.textContent = "لسٹنگز تیار ہیں۔";
-        refreshListView();
+        refreshListView(true);
       })
       .catch((err) => {
         const statusMsg = document.getElementById("listings-status-msg");
