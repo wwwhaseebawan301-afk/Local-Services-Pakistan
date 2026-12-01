@@ -1,11 +1,11 @@
 import { initNavigation } from "./navigation.js";
 import { renderTabView } from "./homeView.js";
-import { watchAuthState } from "./authService.js";
+import { startAuthListener } from "./authInit.js";
 
 let currentTab = "home";
 let currentAuthState = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+function bootApp() {
   renderTabView(currentTab, currentAuthState);
 
   initNavigation((selectedTab) => {
@@ -13,8 +13,14 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTabView(currentTab, currentAuthState);
   });
 
-  watchAuthState((authState) => {
+  startAuthListener((authState) => {
     currentAuthState = authState;
     renderTabView(currentTab, currentAuthState);
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}
