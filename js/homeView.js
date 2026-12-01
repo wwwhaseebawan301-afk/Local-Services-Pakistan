@@ -7,6 +7,7 @@ import { renderListingsSection } from "./listingsListView.js";
 import { getUserFavorites, toggleFavoriteListing } from "./favoriteService.js";
 import { renderFavoritesSection } from "./favoritesView.js";
 import { renderCityFilterSection, filterByCity } from "./locationFilter.js";
+import { renderUserInquiriesSection } from "./inquiryView.js";
 
 const TAB_INFO = {
   explore: {
@@ -42,6 +43,9 @@ export function renderTabView(tabName, authState = null) {
 
   if (tabName === "profile") {
     renderProfileSection(container, authState);
+    if (authState && authState.user) {
+      renderUserInquiriesSection(container, authState);
+    }
     return;
   }
 
