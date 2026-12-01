@@ -30,9 +30,15 @@ export function filterListings(listings = [], searchState = {}) {
   });
 }
 
-export function renderListingsSection(container, listings = [], searchState = {}) {
+export function renderListingsSection(
+  container,
+  listings = [],
+  searchState = {},
+  options = {}
+) {
   if (!container) return;
 
+  const { favoriteIds = new Set(), onToggleFavorite = null } = options;
   const filtered = filterListings(listings, searchState);
 
   const section = document.createElement("section");
@@ -57,6 +63,7 @@ export function renderListingsSection(container, listings = [], searchState = {}
 
     const typeBadge = item.type === "business" ? "دکان / کاروبار" : "سروس / کاریگر";
     const locationText = [item.area, item.city].filter(Boolean).join("، ");
+    const isFav = favoriteIds.has(item.id);
 
     itemCard.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
@@ -72,12 +79,24 @@ export function renderListingsSection(container, listings = [], searchState = {}
           ? `<p style="margin: 0 0 6px; font-size: 0.9rem;">${item.description}</p>`
           : ""
       }
-      ${
-        item.phone
-          ? `<p style="margin: 0; font-size: 0.85rem; color: #0f766e;"><strong>رابطہ:</strong> ${item.phone}</p>`
-          : ""
-      }
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">
+        <span style="font-size: 0.85rem; color: #0f766e;">
+          ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
+        </span>
+        <button type="button" class="fav-toggle-btn" style="background: ${
+          isFav ? "#fef3c7" : "#f3f4f6"
+        }; color: ${
+      isFav ? "#b45309" : "#374151"
+    }; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
+          ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
+        </button>
+      </div>
     `;
+
+    const favBtn = itemCard.querySelector(".fav-toggle-btn");
+    if (favBtn && typeof onToggleFavorite === "function") {
+      favBtn.addEventListener("click", () => onToggleFavorite(item, favBtn));
+    }
 
     section.appendChild(itemCard);
   });
