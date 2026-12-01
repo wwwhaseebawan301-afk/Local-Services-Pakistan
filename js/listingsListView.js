@@ -1,5 +1,6 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { renderReviewsPanel } from "./reviewSectionView.js";
+import { renderInquiryForm } from "./inquiryView.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -88,7 +89,10 @@ export function renderListingsSection(
         <span style="font-size: 0.85rem; color: #0f766e;">
           ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
         </span>
-        <div style="display: flex; gap: 6px;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="inquiry-toggle-btn" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
+            ریکوسٹ
+          </button>
           <button type="button" class="reviews-toggle-btn" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
             ریویوز
           </button>
@@ -101,12 +105,31 @@ export function renderListingsSection(
           </button>
         </div>
       </div>
+      <div class="inquiry-panel-mount"></div>
       <div class="reviews-panel-mount"></div>
     `;
 
     const favBtn = itemCard.querySelector(".fav-toggle-btn");
     if (favBtn && typeof onToggleFavorite === "function") {
       favBtn.addEventListener("click", () => onToggleFavorite(item, favBtn));
+    }
+
+    const inquiryBtn = itemCard.querySelector(".inquiry-toggle-btn");
+    const inquiryMount = itemCard.querySelector(".inquiry-panel-mount");
+    let isInquiryOpen = false;
+
+    if (inquiryBtn && inquiryMount) {
+      inquiryBtn.addEventListener("click", () => {
+        if (isInquiryOpen) {
+          inquiryMount.innerHTML = "";
+          isInquiryOpen = false;
+          inquiryBtn.textContent = "ریکوسٹ";
+          return;
+        }
+        isInquiryOpen = true;
+        inquiryBtn.textContent = "بند کریں";
+        renderInquiryForm(inquiryMount, item, authState);
+      });
     }
 
     const reviewsBtn = itemCard.querySelector(".reviews-toggle-btn");
