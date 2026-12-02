@@ -9,6 +9,7 @@ import { renderFavoritesSection } from "./favoritesView.js";
 import { renderCityFilterSection, filterByCity } from "./locationFilter.js";
 import { renderUserInquiriesSection } from "./inquiryView.js";
 import { renderMyListingsSection } from "./myListingsView.js";
+import { renderExploreSection } from "./exploreView.js";
 
 const TAB_INFO = {
   explore: {
@@ -56,6 +57,11 @@ export function renderTabView(tabName, authState = null) {
     return;
   }
 
+    if (tabName === "explore") {
+    renderExploreSection(container);
+    return;
+  }
+  
   if (tabName === "home") {
     const searchState = createSearchState();
     let allListings = [];
