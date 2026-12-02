@@ -10,14 +10,21 @@ function getCategoryLabel(categoryId) {
 
 export async function getUserOwnedListings(userUid) {
   if (!userUid) return [];
-  return await fetchDocuments(COLLECTIONS.listings, "ownerUid", "==", userUid);
+  const [businesses, providers] = await Promise.all([
+    fetchDocuments(COLLECTIONS.businesses, "ownerUid", "==", userUid),
+    fetchDocuments(COLLECTIONS.serviceProviders, "ownerUid", "==", userUid)
+  ]);
+  return [
+    ...businesses.map((b) => ({ ...b, _collection: COLLECTIONS.businesses })),
+    ...providers.map((p) => ({ ...p, _collection: COLLECTIONS.serviceProviders }))
+  ];
 }
 
-export async function deleteListingById(listingId) {
-  if (!listingId) {
+export async function deleteListingById(listingId, collectionName) {
+  if (!listingId || !collectionName) {
     throw new Error("لسٹنگ کی آئی ڈی موجود نہیں ہے۔");
   }
-  await deleteDoc(doc(db, COLLECTIONS.listings, listingId));
+  await deleteDoc(doc(db, collectionName, listingId));
 }
 
 export async function renderMyListingsSection(container, authState) {
@@ -74,7 +81,7 @@ export async function renderMyListingsSection(container, authState) {
           delBtn.disabled = true;
           delBtn.textContent = "حذف ہو رہا ہے...";
           try {
-            await deleteListingById(item.id);
+            await deleteListingById(item.id, item._collection);
             await loadMyListings();
           } catch (err) {
             delBtn.disabled = false;
