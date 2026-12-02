@@ -1,5 +1,12 @@
 import { COLLECTIONS, createDocument, fetchDocuments } from "./firestoreService.js";
 
+function toValidCoordinate(value, min, max) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < min || num > max) return null;
+  return num;
+}
+
 export async function addServiceOrBusiness(listingData, currentUser) {
   if (!currentUser || !currentUser.uid) {
     throw new Error("پہلے لاگ ان کریں۔");
@@ -21,6 +28,13 @@ export async function addServiceOrBusiness(listingData, currentUser) {
     description: String(listingData.description || "").trim(),
     type: listingData.type === "business" ? "business" : "provider"
   };
+
+  const latitude = toValidCoordinate(listingData.latitude, -90, 90);
+  const longitude = toValidCoordinate(listingData.longitude, -180, 180);
+  if (latitude !== null && longitude !== null) {
+    cleanPayload.latitude = latitude;
+    cleanPayload.longitude = longitude;
+  }
 
   if (!cleanPayload.title || !cleanPayload.city) {
     throw new Error("سروس/دکان کا نام اور شہر درج کرنا ضروری ہے۔");
