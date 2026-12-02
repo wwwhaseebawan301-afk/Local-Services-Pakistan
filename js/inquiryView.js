@@ -1,3 +1,57 @@
+import {
+  sendListingInquiry,
+  getSentInquiries,
+  getReceivedInquiries,
+  updateInquiryStatus
+} from "./inquiryService.js";
+
+export function formatStatusBadge(status) {
+  const map = {
+    pending: { label: "زیرِ غور", bg: "#fef3c7", color: "#92400e" },
+    accepted: { label: "قبول شدہ", bg: "#dcfce7", color: "#166534" },
+    rejected: { label: "مسترد", bg: "#fee2e2", color: "#991b1b" },
+    completed: { label: "مکمل", bg: "#dbeafe", color: "#1e40af" }
+  };
+  return map[status] || map.pending;
+}
+
+export function renderInquiryForm(container, listing, authState) {
+  if (!container) return;
+
+  if (!authState || !authState.user) {
+    container.innerHTML = `<p style="margin-top: 10px; font-size: 0.82rem; color: #6b7280;">ریکوسٹ بھیجنے کے لیے Profile ٹیب سے لاگ ان کریں۔</p>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d5db;">
+      <p class="inq-form-msg" style="margin: 0 0 6px; font-size: 0.82rem; color: #0f766e;"></p>
+      <form class="inq-form" style="display: flex; flex-direction: column; gap: 6px;">
+        <textarea class="inq-text" rows="3" required placeholder="اپنی ضرورت یا پیغام لکھیں..." style="padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.85rem;"></textarea>
+        <button type="submit" style="align-self: flex-start; padding: 6px 12px; background: #3730a3; color: #fff; border: none; border-radius: 8px; font-size: 0.82rem; cursor: pointer;">ریکوسٹ بھیجیں</button>
+      </form>
+    </div>
+  `;
+
+  const form = container.querySelector(".inq-form");
+  const msgEl = container.querySelector(".inq-form-msg");
+  const textEl = container.querySelector(".inq-text");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msgEl.style.color = "#0f766e";
+    msgEl.textContent = "بھیجی جا رہی ہے...";
+    try {
+      await sendListingInquiry(listing, textEl.value, authState.user);
+      textEl.value = "";
+      msgEl.textContent = "ریکوسٹ کامیابی سے بھیج دی گئی۔";
+    } catch (err) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = "ریکوسٹ نہیں بھیجی جا سکی: " + err.message;
+    }
+  });
+}
+
 export async function renderUserInquiriesSection(container, authState) {
   if (!container || !authState || !authState.user) return;
 
