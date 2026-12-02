@@ -8,6 +8,7 @@ import { getUserFavorites, toggleFavoriteListing } from "./favoriteService.js";
 import { renderFavoritesSection } from "./favoritesView.js";
 import { renderCityFilterSection, filterByCity } from "./locationFilter.js";
 import { renderUserInquiriesSection } from "./inquiryView.js";
+import { renderMyListingsSection } from "./myListingsView.js";
 
 const TAB_INFO = {
   explore: {
