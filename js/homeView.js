@@ -44,6 +44,7 @@ export function renderTabView(tabName, authState = null) {
   if (tabName === "profile") {
     renderProfileSection(container, authState);
     if (authState && authState.user) {
+      renderMyListingsSection(container, authState);
       renderUserInquiriesSection(container, authState);
     }
     return;
