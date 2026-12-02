@@ -1,76 +1,3 @@
-import {
-  sendListingInquiry,
-  getSentInquiries,
-  getReceivedInquiries,
-  updateInquiryStatus
-} from "./inquiryService.js";
-
-function formatStatusBadge(status = "pending") {
-  const map = {
-    pending: { label: "زیرِ غور (Pending)", bg: "#fef3c7", color: "#92400e" },
-    accepted: { label: "قبول شدہ (Accepted)", bg: "#dcfce7", color: "#166534" },
-    completed: { label: "مکمل (Completed)", bg: "#dbeafe", color: "#1e40af" },
-    rejected: { label: "مسترد (Rejected)", bg: "#fee2e2", color: "#991b1b" }
-  };
-  return map[status] || map.pending;
-}
-
-export function renderInquiryForm(container, listing, authState) {
-  if (!container || !listing) return;
-
-  if (!authState || !authState.user) {
-    container.innerHTML = `
-      <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d5db;">
-        <p style="margin: 0; font-size: 0.82rem; color: #6b7280;">
-          ریکوسٹ یا انکوائری بھیجنے کے لیے پہلے Profile ٹیب سے لاگ ان کریں۔
-        </p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = `
-    <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d5db;">
-      <p class="inquiry-msg" style="margin: 0 0 6px; font-size: 0.82rem; color: #0f766e;"></p>
-      <form class="send-inquiry-form" style="display: flex; flex-direction: column; gap: 6px;">
-        <input
-          type="text"
-          class="inquiry-text"
-          placeholder="اپنی ضرورت یا پیغام لکھیں (مثال: آج شام اے سی سروس درکار ہے)..."
-          required
-          style="padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.85rem;"
-        />
-        <button
-          type="submit"
-          style="align-self: flex-start; padding: 6px 12px; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; font-size: 0.82rem; cursor: pointer;"
-        >
-          ریکوسٹ بھیجیں
-        </button>
-      </form>
-    </div>
-  `;
-
-  const form = container.querySelector(".send-inquiry-form");
-  const msgEl = container.querySelector(".inquiry-msg");
-  const textInput = container.querySelector(".inquiry-text");
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    msgEl.style.color = "#0f766e";
-    msgEl.textContent = "ریکوسٹ بھیجی جا رہی ہے...";
-
-    try {
-      await sendListingInquiry(listing, textInput.value, authState.user);
-      textInput.value = "";
-      msgEl.style.color = "#0f766e";
-      msgEl.textContent = "آپ کی ریکوسٹ کامیابی سے بھیج دی گئی ہے۔";
-    } catch (err) {
-      msgEl.style.color = "#dc2626";
-      msgEl.textContent = "ریکوسٹ نہیں جا سکی: " + err.message;
-    }
-  });
-}
-
 export async function renderUserInquiriesSection(container, authState) {
   if (!container || !authState || !authState.user) return;
 
@@ -90,9 +17,10 @@ export async function renderUserInquiriesSection(container, authState) {
 
   const loadAllInquiries = async () => {
     try {
+      const uid = authState.user.uid;
       const [received, sent] = await Promise.all([
-        getReceivedInquiries(authState.user.uid),
-        getSentInquiries(authState.user.uid)
+        getReceivedInquiries(uid),
+        getSentInquiries(uid)
       ]);
 
       summaryEl.style.color = "#4b5563";
@@ -100,7 +28,7 @@ export async function renderUserInquiriesSection(container, authState) {
 
       receivedBox.innerHTML = `<h3 style="font-size: 0.95rem; margin-bottom: 6px;">آنے والی ریکوئسٹس (${received.length})</h3>`;
       if (received.length === 0) {
-        receivedBox.innerHTML += `<p style="font-size: 0.84rem; color: #6b7280;">ابھی کوئی ریکوئسٹ موصول نہیں ہوئی۔</p>`;
+        receivedBox.innerHTML += `<p style="font-size: 0.84rem; color: #6b7280;">ابھی کوئی ریکوئسٹ موصول نہیں ہوئی۔ (نوٹ: صرف آپ کے اکاؤنٹ سے بنائی گئی لسٹنگز کی ریکوئسٹس یہاں آئیں گی)</p>`;
       } else {
         received.forEach((item) => {
           const badge = formatStatusBadge(item.status);
