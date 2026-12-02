@@ -27,6 +27,26 @@ export const COLLECTIONS = {
   adminLogs: "adminLogs"
 };
 
+// Khatarnak HTML symbols ko mehfooz banata hai (XSS se bachao).
+// "&" ko jaan boojh kar nahi chheda, taake dobara safai par bhi
+// matn kharab na ho.
+function makeSafeText(value) {
+  if (typeof value !== "string") return value;
+  return value
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function makeSafeData(data) {
+  const safe = {};
+  Object.keys(data).forEach((key) => {
+    safe[key] = makeSafeText(data[key]);
+  });
+  return safe;
+}
+
 export async function createDocument(collectionName, data) {
   const ref = collection(db, collectionName);
   const payload = {
@@ -42,6 +62,6 @@ export async function fetchDocuments(collectionName, fieldName = null, op = "=="
   const snapshot = await getDocs(q);
   return snapshot.docs.map((doc) => ({
     id: doc.id,
-    ...doc.data()
+    ...makeSafeData(doc.data())
   }));
 }
