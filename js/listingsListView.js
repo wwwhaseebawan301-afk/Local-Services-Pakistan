@@ -3,6 +3,7 @@ import { renderReviewsPanel } from "./reviewSectionView.js";
 import { renderInquiryForm } from "./inquiryView.js";
 import { renderReportForm } from "./reportView.js";
 import { getSubCategoryLabel, getSubCategoryKeywords } from "./subCategories.js";
+import { distanceKm, formatDistance } from "./distanceUtils.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -110,10 +111,32 @@ export function renderListingsSection(
 
   const {
     favoriteIds = new Set(),
-    onToggleFavorite = null,
-    authState = null
+        onToggleFavorite = null,
+    authState = null,
+    userCoords = null
   } = options;
-  const filtered = filterListings(listings, searchState);
+  let filtered = filterListings(listings, searchState);
+
+  if (userCoords) {
+    filtered = filtered
+      .map((item) => ({
+        ...item,
+        _distanceKm: hasLocation(item)
+          ? distanceKm(
+              userCoords.latitude,
+              userCoords.longitude,
+              Number(item.latitude),
+              Number(item.longitude)
+            )
+          : null
+      }))
+      .sort((a, b) => {
+        if (a._distanceKm === null && b._distanceKm === null) return 0;
+        if (a._distanceKm === null) return 1;
+        if (b._distanceKm === null) return -1;
+        return a._distanceKm - b._distanceKm;
+      });
+  }
 
   const section = document.createElement("section");
   section.className = "card";
@@ -136,7 +159,12 @@ export function renderListingsSection(
       "border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafafa;";
 
     const typeBadge = item.type === "business" ? "دکان / کاروبار" : "سروس / کاریگر";
-    const locationText = [item.area, item.city].filter(Boolean).join("، ");
+        const distanceText =
+      item._distanceKm !== undefined && item._distanceKm !== null
+        ? ` | 📍 ${formatDistance(item._distanceKm)}`
+        : "";
+    const locationText =
+      [item.area, item.city].filter(Boolean).join("، ") + distanceText;
     const isFav = favoriteIds.has(item.id);
 
     itemCard.innerHTML = `
