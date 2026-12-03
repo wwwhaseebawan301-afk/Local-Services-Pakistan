@@ -10,6 +10,7 @@ import { renderCityFilterSection, filterByCity } from "./locationFilter.js";
 import { renderUserInquiriesSection } from "./inquiryView.js";
 import { renderMyListingsSection } from "./myListingsView.js";
 import { renderExploreSection } from "./exploreView.js";
+import { renderMapSection } from "./mapView.js";
 
 const TAB_INFO = {
   explore: {
@@ -59,6 +60,11 @@ export function renderTabView(tabName, authState = null) {
 
     if (tabName === "explore") {
     renderExploreSection(container);
+    return;
+  }
+
+    if (tabName === "map") {
+    renderMapSection(container);
     return;
   }
   
