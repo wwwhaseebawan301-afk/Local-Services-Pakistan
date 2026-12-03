@@ -7,6 +7,61 @@ function getCategoryLabel(categoryId) {
   return found ? found.label : categoryId || "دیگر";
 }
 
+function onlyDigits(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function toWhatsAppNumber(phone) {
+  const digits = onlyDigits(phone);
+  if (!digits) return "";
+  if (digits.startsWith("92")) return digits;
+  if (digits.startsWith("0")) return "92" + digits.slice(1);
+  return digits;
+}
+
+function hasLocation(item) {
+  return (
+    item.latitude !== undefined &&
+    item.longitude !== undefined &&
+    item.latitude !== null &&
+    item.longitude !== null &&
+    Number.isFinite(Number(item.latitude)) &&
+    Number.isFinite(Number(item.longitude))
+  );
+}
+
+function buildContactButtons(item) {
+  const phoneDigits = onlyDigits(item.phone);
+  const waNumber = toWhatsAppNumber(item.phone);
+  const baseStyle =
+    "display: inline-block; text-decoration: none; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600;";
+  const parts = [];
+
+  if (phoneDigits) {
+    parts.push(
+      `<a href="tel:${phoneDigits}" style="${baseStyle} background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;">📞 کال کریں</a>`
+    );
+  }
+
+  if (waNumber) {
+    parts.push(
+      `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener" style="${baseStyle} background: #d1fae5; color: #047857; border: 1px solid #a7f3d0;">💬 WhatsApp</a>`
+    );
+  }
+
+  if (hasLocation(item)) {
+    const lat = Number(item.latitude);
+    const lng = Number(item.longitude);
+    parts.push(
+      `<a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener" style="${baseStyle} background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;">🧭 راستہ</a>`
+    );
+  }
+
+  if (parts.length === 0) return "";
+
+  return `<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">${parts.join("")}</div>`;
+}
+
 export function filterListings(listings = [], searchState = {}) {
   const query = String(searchState.query || "").trim().toLowerCase();
   const categoryId = searchState.categoryId || null;
@@ -85,25 +140,24 @@ export function renderListingsSection(
           ? `<p style="margin: 0 0 6px; font-size: 0.9rem;">${item.description}</p>`
           : ""
       }
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
-        <span style="font-size: 0.85rem; color: #0f766e;">
-          ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
-        </span>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" class="inquiry-toggle-btn" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
-            ریکوسٹ
-          </button>
-          <button type="button" class="reviews-toggle-btn" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
-            ریویوز
-          </button>
-          <button type="button" class="fav-toggle-btn" style="background: ${
-            isFav ? "#fef3c7" : "#f3f4f6"
-          }; color: ${
+      <div style="font-size: 0.85rem; color: #0f766e;">
+        ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
+      </div>
+      ${buildContactButtons(item)}
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
+        <button type="button" class="inquiry-toggle-btn" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
+          ریکوسٹ
+        </button>
+        <button type="button" class="reviews-toggle-btn" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
+          ریویوز
+        </button>
+        <button type="button" class="fav-toggle-btn" style="background: ${
+          isFav ? "#fef3c7" : "#f3f4f6"
+        }; color: ${
       isFav ? "#b45309" : "#374151"
     }; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer;">
-            ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
-          </button>
-        </div>
+          ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
+        </button>
       </div>
       <div class="inquiry-panel-mount"></div>
       <div class="reviews-panel-mount"></div>
