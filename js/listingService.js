@@ -36,6 +36,11 @@ export async function addServiceOrBusiness(listingData, currentUser) {
     cleanPayload.longitude = longitude;
   }
 
+    const subCategoryId = String(listingData.subCategoryId || "").trim();
+  if (subCategoryId) {
+    cleanPayload.subCategoryId = subCategoryId;
+  }
+
   if (!cleanPayload.title || !cleanPayload.city) {
     throw new Error("سروس/دکان کا نام اور شہر درج کرنا ضروری ہے۔");
   }
