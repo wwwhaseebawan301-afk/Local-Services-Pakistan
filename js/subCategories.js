@@ -78,3 +78,12 @@ export function getSubCategoryLabel(subCategoryId) {
   }
   return "";
 }
+
+export function getSubCategoryKeywords(subCategoryId) {
+  if (!subCategoryId) return [];
+  for (const list of Object.values(SUB_CATEGORIES)) {
+    const found = list.find((s) => s.id === subCategoryId);
+    if (found) return found.keywords || [];
+  }
+  return [];
+}
