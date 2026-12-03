@@ -75,6 +75,7 @@ export function renderTabView(tabName, authState = null) {
     let allListings = [];
     let favoriteIds = new Set();
     let selectedCity = "";
+        let userCoords = null;
 
     const cityFilterMount = document.createElement("div");
     cityFilterMount.id = "home-city-filter-mount";
@@ -131,6 +132,7 @@ export function renderTabView(tabName, authState = null) {
       renderListingsSection(listMount, cityFilteredListings, searchState, {
         favoriteIds,
         onToggleFavorite: handleToggleFavorite,
+                userCoords,
         authState
       });
     };
@@ -147,6 +149,64 @@ export function renderTabView(tabName, authState = null) {
     });
 
     container.appendChild(searchAndCats);
+        const nearbyCard = document.createElement("section");
+    nearbyCard.className = "card";
+    nearbyCard.innerHTML = `
+      <button id="nearby-btn" type="button" style="width: 100%; padding: 10px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 8px; font-size: 0.92rem; cursor: pointer;">
+        📍 قریب ترین ترتیب سے دکھائیں
+      </button>
+      <p id="nearby-status" style="margin: 8px 0 0; font-size: 0.82rem; color: #6b7280;">
+        آپ کی لوکیشن صرف آپ کے فون میں رہتی ہے، کہیں محفوظ نہیں ہوتی۔
+      </p>
+    `;
+    container.appendChild(nearbyCard);
+
+    const nearbyBtn = nearbyCard.querySelector("#nearby-btn");
+    const nearbyStatus = nearbyCard.querySelector("#nearby-status");
+
+    nearbyBtn.addEventListener("click", () => {
+      if (userCoords) {
+        userCoords = null;
+        nearbyBtn.textContent = "📍 قریب ترین ترتیب سے دکھائیں";
+        nearbyStatus.style.color = "#6b7280";
+        nearbyStatus.textContent = "عام ترتیب بحال ہو گئی۔";
+        refreshListView(false);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        nearbyStatus.style.color = "#dc2626";
+        nearbyStatus.textContent = "آپ کا براؤزر لوکیشن کی سہولت فراہم نہیں کرتا۔";
+        return;
+      }
+
+      nearbyBtn.disabled = true;
+      nearbyStatus.style.color = "#6b7280";
+      nearbyStatus.textContent = "لوکیشن حاصل ہو رہی ہے... اجازت مانگی جائے تو Allow دبائیں۔";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude
+          };
+          nearbyBtn.disabled = false;
+          nearbyBtn.textContent = "❌ قریب ترین ترتیب بند کریں";
+          nearbyStatus.style.color = "#0f766e";
+          nearbyStatus.textContent =
+            "✅ لسٹنگز اب قریب سے دور کی ترتیب میں ہیں۔ جن کی لوکیشن محفوظ نہیں وہ آخر میں ہیں۔";
+          refreshListView(false);
+        },
+        () => {
+          nearbyBtn.disabled = false;
+          nearbyStatus.style.color = "#dc2626";
+          nearbyStatus.textContent =
+            "لوکیشن حاصل نہیں ہو سکی۔ اجازت دیں اور GPS آن کرکے دوبارہ کوشش کریں۔";
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+
     container.appendChild(cityFilterMount);
     container.appendChild(statusBanner);
     container.appendChild(listMount);
