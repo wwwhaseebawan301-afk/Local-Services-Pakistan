@@ -1,4 +1,4 @@
-import { registerUser, loginUser, logoutUser } from "./authService.js";
+import { registerUser, loginUser, logoutUser, deleteMyAccount } from "./authService.js";
 
 const ROLE_LABELS = {
   customer: "عام صارف (Customer)",
