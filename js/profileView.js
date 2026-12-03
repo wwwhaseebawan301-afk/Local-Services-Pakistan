@@ -26,6 +26,55 @@ export function renderProfileSection(container, authState) {
       </button>
     `;
     container.appendChild(card);
+        const dangerCard = document.createElement("section");
+    dangerCard.className = "card";
+    dangerCard.innerHTML = `
+      <h2 style="color: #b91c1c;">اکاؤنٹ ختم کریں</h2>
+      <p style="font-size: 0.85rem; margin-bottom: 10px;">اس سے آپ کا اکاؤنٹ، آپ کی لسٹنگز، پسندیدہ اور ریویوز ہمیشہ کے لیے مٹ جائیں گے۔ یہ واپس نہیں ہو سکتا۔</p>
+      <button id="delete-open-btn" type="button" style="width: 100%; padding: 10px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; font-size: 0.92rem; cursor: pointer;">میرا اکاؤنٹ ختم کریں</button>
+      <div id="delete-form-box" style="display: none; margin-top: 10px;">
+        <p id="delete-msg" style="margin: 0 0 6px; font-size: 0.82rem; color: #b91c1c;"></p>
+        <input id="delete-password" type="password" placeholder="تصدیق کے لیے اپنا پاس ورڈ لکھیں" style="width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #d1d5db; border-radius: 8px;" />
+        <div style="display: flex; gap: 8px;">
+          <button id="delete-confirm-btn" type="button" style="flex: 1; padding: 10px; background: #b91c1c; color: #fff; border: none; border-radius: 8px; cursor: pointer;">ہمیشہ کے لیے ختم کریں</button>
+          <button id="delete-cancel-btn" type="button" style="flex: 1; padding: 10px; background: #e5e7eb; color: #374151; border: none; border-radius: 8px; cursor: pointer;">منسوخ کریں</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(dangerCard);
+
+    const openBtn = dangerCard.querySelector("#delete-open-btn");
+    const formBox = dangerCard.querySelector("#delete-form-box");
+    const delMsg = dangerCard.querySelector("#delete-msg");
+    const delPass = dangerCard.querySelector("#delete-password");
+    const confirmBtn = dangerCard.querySelector("#delete-confirm-btn");
+    const cancelBtn = dangerCard.querySelector("#delete-cancel-btn");
+
+    openBtn.addEventListener("click", () => {
+      openBtn.style.display = "none";
+      formBox.style.display = "block";
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      formBox.style.display = "none";
+      openBtn.style.display = "block";
+      delPass.value = "";
+      delMsg.textContent = "";
+    });
+
+    confirmBtn.addEventListener("click", async () => {
+      confirmBtn.disabled = true;
+      cancelBtn.disabled = true;
+      delMsg.style.color = "#b91c1c";
+      delMsg.textContent = "اکاؤنٹ ختم ہو رہا ہے...";
+      try {
+        await deleteMyAccount(delPass.value);
+      } catch (err) {
+        confirmBtn.disabled = false;
+        cancelBtn.disabled = false;
+        delMsg.textContent = err.message;
+      }
+    });
 
     const logoutBtn = document.getElementById("logout-btn");
     if (logoutBtn) {
