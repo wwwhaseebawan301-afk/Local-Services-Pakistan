@@ -2,7 +2,7 @@ import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { renderReviewsPanel } from "./reviewSectionView.js";
 import { renderInquiryForm } from "./inquiryView.js";
 import { renderReportForm } from "./reportView.js";
-import { getSubCategoryLabel } from "./subCategories.js";
+import { getSubCategoryLabel, getSubCategoryKeywords } from "./subCategories.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -64,31 +64,42 @@ function buildContactButtons(item) {
   return `<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">${parts.join("")}</div>`;
 }
 
+function buildSearchText(item) {
+  return [
+    item.title,
+    item.city,
+    item.area,
+    item.description,
+    getCategoryLabel(item.categoryId),
+    getSubCategoryLabel(item.subCategoryId),
+    ...getSubCategoryKeywords(item.subCategoryId)
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
 export function filterListings(listings = [], searchState = {}) {
-  const query = String(searchState.query || "").trim().toLowerCase();
+  const queryText = String(searchState.query || "").trim().toLowerCase();
+  const tokens = queryText.split(/\s+/).filter(Boolean);
   const categoryId = searchState.categoryId || null;
 
   return listings.filter((item) => {
     const matchesCategory = !categoryId || item.categoryId === categoryId;
     if (!matchesCategory) return false;
 
-    if (!query) return true;
+    if (tokens.length === 0) return true;
 
-    const haystack = [
-      item.title,
-      item.city,
-      item.area,
-      item.description,
-      getCategoryLabel(item.categoryId)
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
+    const haystack = buildSearchText(item);
+    const words = haystack.split(/\s+/);
 
-    return haystack.includes(query);
+    // ہر لفظ لسٹنگ کے متن میں ملنا چاہیے۔
+    // بہت چھوٹے لفظ (جیسے "ac") پورے لفظ کے طور پر ملنے چاہئیں۔
+    return tokens.every((token) =>
+      token.length <= 2 ? words.includes(token) : haystack.includes(token)
+    );
   });
 }
-
 export function renderListingsSection(
   container,
   listings = [],
