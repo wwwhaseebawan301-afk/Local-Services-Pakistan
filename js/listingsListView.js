@@ -1,6 +1,7 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { renderReviewsPanel } from "./reviewSectionView.js";
 import { renderInquiryForm } from "./inquiryView.js";
+import { renderReportForm } from "./reportView.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -159,8 +160,12 @@ export function renderListingsSection(
           ${isFav ? "★ محفوظ شدہ" : "☆ پسندیدہ"}
         </button>
       </div>
+            <div style="margin-top: 8px;">
+        <button type="button" class="report-toggle-btn" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer;">🚩 رپورٹ کریں</button>
+      </div>
       <div class="inquiry-panel-mount"></div>
       <div class="reviews-panel-mount"></div>
+      <div class="report-panel-mount"></div>
     `;
 
     const favBtn = itemCard.querySelector(".fav-toggle-btn");
@@ -201,6 +206,23 @@ export function renderListingsSection(
         isReviewsOpen = true;
         reviewsBtn.textContent = "بند کریں";
         await renderReviewsPanel(reviewsMount, item, authState);
+      });
+    }
+        const reportBtn = itemCard.querySelector(".report-toggle-btn");
+    const reportMount = itemCard.querySelector(".report-panel-mount");
+    let isReportOpen = false;
+
+    if (reportBtn && reportMount) {
+      reportBtn.addEventListener("click", () => {
+        if (isReportOpen) {
+          reportMount.innerHTML = "";
+          isReportOpen = false;
+          reportBtn.textContent = "🚩 رپورٹ کریں";
+          return;
+        }
+        isReportOpen = true;
+        reportBtn.textContent = "بند کریں";
+        renderReportForm(reportMount, item, authState);
       });
     }
 
