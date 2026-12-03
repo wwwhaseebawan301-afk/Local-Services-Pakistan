@@ -11,6 +11,7 @@ import { renderUserInquiriesSection } from "./inquiryView.js";
 import { renderMyListingsSection } from "./myListingsView.js";
 import { renderExploreSection } from "./exploreView.js";
 import { renderMapSection } from "./mapView.js";
+import { renderAdminSection } from "./adminView.js";
 
 const TAB_INFO = {
   explore: {
@@ -49,6 +50,7 @@ export function renderTabView(tabName, authState = null) {
     if (authState && authState.user) {
       renderMyListingsSection(container, authState);
       renderUserInquiriesSection(container, authState);
+            renderAdminSection(container, authState);
     }
     return;
   }
