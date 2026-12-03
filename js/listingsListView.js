@@ -2,6 +2,7 @@ import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { renderReviewsPanel } from "./reviewSectionView.js";
 import { renderInquiryForm } from "./inquiryView.js";
 import { renderReportForm } from "./reportView.js";
+import { getSubCategoryLabel } from "./subCategories.js";
 
 function getCategoryLabel(categoryId) {
   const found = MAIN_CATEGORIES.find((cat) => cat.id === categoryId);
@@ -133,7 +134,7 @@ export function renderListingsSection(
         <span style="font-size: 0.78rem; background: #ecfdf5; color: #0f766e; padding: 2px 8px; border-radius: 999px;">${typeBadge}</span>
       </div>
       <p style="margin: 0 0 6px; font-size: 0.85rem; color: #4b5563;">
-        <strong>کیٹیگری:</strong> ${getCategoryLabel(item.categoryId)}
+                <strong>کیٹیگری:</strong> ${getCategoryLabel(item.categoryId)}${getSubCategoryLabel(item.subCategoryId) ? " / " + getSubCategoryLabel(item.subCategoryId) : ""}
         ${locationText ? ` | <strong>مقام:</strong> ${locationText}` : ""}
       </p>
       ${
