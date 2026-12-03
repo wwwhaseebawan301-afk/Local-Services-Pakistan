@@ -1,4 +1,5 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
+import { getSubCategories } from "./subCategories.js";
 import { addServiceOrBusiness } from "./listingService.js";
 
 const INPUT_STYLE =
@@ -42,6 +43,8 @@ export function renderAddListingSection(container, authState, onListingAdded) {
         ${categoryOptions}
       </select>
 
+      <select id="listing-subcategory" style="${INPUT_STYLE} background: #fff;"></select>
+
       <input id="listing-city" type="text" placeholder="شہر (مثال: لاہور، اسلام آباد، کراچی) *" required style="${INPUT_STYLE}" />
 
       <input id="listing-area" type="text" placeholder="علاقہ / محلہ (مثال: گلبرگ، F-10، ڈی ایچ اے)" style="${INPUT_STYLE}" />
@@ -69,6 +72,24 @@ export function renderAddListingSection(container, authState, onListingAdded) {
   const msgEl = wrapper.querySelector("#listing-form-msg");
   const locBtn = wrapper.querySelector("#listing-location-btn");
   const locStatus = wrapper.querySelector("#listing-location-status");
+  const categorySelect = wrapper.querySelector("#listing-category");
+  const subSelect = wrapper.querySelector("#listing-subcategory");
+
+  const refreshSubCategories = () => {
+    const subs = getSubCategories(categorySelect.value);
+    if (subs.length === 0) {
+      subSelect.style.display = "none";
+      subSelect.innerHTML = `<option value=""></option>`;
+      return;
+    }
+    subSelect.style.display = "block";
+    subSelect.innerHTML =
+      `<option value="">ذیلی کیٹیگری منتخب کریں (اختیاری)</option>` +
+      subs.map((s) => `<option value="${s.id}">${s.label}</option>`).join("");
+  };
+
+  categorySelect.addEventListener("change", refreshSubCategories);
+  refreshSubCategories();
 
   let savedCoords = null;
 
@@ -116,7 +137,8 @@ export function renderAddListingSection(container, authState, onListingAdded) {
         {
           type: wrapper.querySelector("#listing-type").value,
           title: wrapper.querySelector("#listing-title").value,
-          categoryId: wrapper.querySelector("#listing-category").value,
+          categoryId: categorySelect.value,
+          subCategoryId: subSelect.value,
           city: wrapper.querySelector("#listing-city").value,
           area: wrapper.querySelector("#listing-area").value,
           phone: wrapper.querySelector("#listing-phone").value,
@@ -128,6 +150,7 @@ export function renderAddListingSection(container, authState, onListingAdded) {
       );
 
       form.reset();
+      refreshSubCategories();
       savedCoords = null;
       locStatus.style.color = "#6b7280";
       locStatus.textContent =
