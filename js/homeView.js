@@ -161,7 +161,24 @@ export function renderTabView(tabName, authState = null) {
         آپ کی لوکیشن صرف آپ کے فون میں رہتی ہے، کہیں محفوظ نہیں ہوتی۔
       </p>
     `;
-        container.appendChild(nearbyCard);
+            container.appendChild(verifiedCard);
+
+    const ratingCard = document.createElement("section");
+    ratingCard.className = "card";
+    ratingCard.innerHTML = `
+      <label style="display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer;">
+        <input id="min-rating-check" type="checkbox" style="width: 20px; height: 20px;" />
+        <span>⭐ کم از کم 4 ریٹنگ والی لسٹنگز</span>
+      </label>
+    `;
+    container.appendChild(ratingCard);
+
+    ratingCard
+      .querySelector("#min-rating-check")
+      .addEventListener("change", (e) => {
+        searchState.minRating = e.target.checked ? 4 : 0;
+        refreshListView(false);
+      });
 
     const verifiedCard = document.createElement("section");
     verifiedCard.className = "card";
