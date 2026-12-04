@@ -89,7 +89,8 @@ export function filterListings(listings = [], searchState = {}) {
     const matchesCategory = !categoryId || item.categoryId === categoryId;
     if (!matchesCategory) return false;
         if (searchState.verifiedOnly && item.verified !== true) return false;
-
+    if (searchState.minRating && !(Number(item.ratingAvg) >= searchState.minRating)) return false;
+    
     if (tokens.length === 0) return true;
 
     const haystack = buildSearchText(item);
@@ -184,6 +185,9 @@ export function renderListingsSection(
       }
       <div style="font-size: 0.85rem; color: #0f766e;">
         ${item.phone ? `<strong>رابطہ:</strong> ${item.phone}` : ""}
+      </div>
+            <div style="margin-top: 8px; font-size: 0.85rem; color: ${item.ratingCount ? "#b45309" : "#9ca3af"};">
+        ${item.ratingCount ? "⭐ " + item.ratingAvg + " (" + item.ratingCount + " ریویوز)" : "ابھی کوئی ریویو نہیں"}
       </div>
       ${buildContactButtons(item)}
       <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
