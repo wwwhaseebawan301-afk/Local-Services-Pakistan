@@ -169,7 +169,7 @@ export function renderListingsSection(
 
     itemCard.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
-        <strong style="font-size: 1rem;">${item.title || "بغیر نام"}</strong>
+                <strong style="font-size: 1rem;">${item.title || "بغیر نام"}${item.verified === true ? ' <span style="font-size: 0.74rem; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 999px; font-weight: 600;">✅ تصدیق شدہ</span>' : ""}</strong>
         <span style="font-size: 0.78rem; background: #ecfdf5; color: #0f766e; padding: 2px 8px; border-radius: 999px;">${typeBadge}</span>
       </div>
       <p style="margin: 0 0 6px; font-size: 0.85rem; color: #4b5563;">
