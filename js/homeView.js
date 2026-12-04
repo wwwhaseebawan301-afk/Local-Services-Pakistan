@@ -161,7 +161,24 @@ export function renderTabView(tabName, authState = null) {
         آپ کی لوکیشن صرف آپ کے فون میں رہتی ہے، کہیں محفوظ نہیں ہوتی۔
       </p>
     `;
-    container.appendChild(nearbyCard);
+        container.appendChild(nearbyCard);
+
+    const verifiedCard = document.createElement("section");
+    verifiedCard.className = "card";
+    verifiedCard.innerHTML = `
+      <label style="display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer;">
+        <input id="verified-only-check" type="checkbox" style="width: 20px; height: 20px;" />
+        <span>✅ صرف تصدیق شدہ لسٹنگز دکھائیں</span>
+      </label>
+    `;
+    container.appendChild(verifiedCard);
+
+    verifiedCard
+      .querySelector("#verified-only-check")
+      .addEventListener("change", (e) => {
+        searchState.verifiedOnly = e.target.checked;
+        refreshListView(false);
+      });
 
     const nearbyBtn = nearbyCard.querySelector("#nearby-btn");
     const nearbyStatus = nearbyCard.querySelector("#nearby-status");
