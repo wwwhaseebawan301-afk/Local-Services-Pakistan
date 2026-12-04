@@ -39,7 +39,7 @@ export async function renderReviewsPanel(container, listing, authState) {
         row.innerHTML = `
           <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
             <strong style="color: #b45309;">★ ${rev.rating} / 5</strong>
-            <span style="color: #6b7280; font-size: 0.78rem;">${rev.userEmail || "صارف"}</span>
+            <span style="color: #6b7280; font-size: 0.78rem;">صارف</span>
           </div>
           <p style="margin: 0; color: #1f2937;">${rev.comment}</p>
         `;
