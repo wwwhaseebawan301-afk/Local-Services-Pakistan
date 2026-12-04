@@ -37,7 +37,6 @@ export async function addListingReview(listingId, rating, comment, currentUser) 
   const payload = {
     listingId,
     userUid: currentUser.uid,
-    userEmail: currentUser.email || "",
     rating: numericRating,
     comment: cleanComment
   };
