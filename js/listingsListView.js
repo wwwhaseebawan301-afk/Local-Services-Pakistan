@@ -88,6 +88,7 @@ export function filterListings(listings = [], searchState = {}) {
   return listings.filter((item) => {
     const matchesCategory = !categoryId || item.categoryId === categoryId;
     if (!matchesCategory) return false;
+        if (searchState.verifiedOnly && item.verified !== true) return false;
 
     if (tokens.length === 0) return true;
 
