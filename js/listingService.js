@@ -50,10 +50,27 @@ export async function addServiceOrBusiness(listingData, currentUser) {
 }
 
 export async function getAllListings() {
-  const [businesses, providers] = await Promise.all([
+  const [businesses, providers, reviews] = await Promise.all([
     fetchDocuments(COLLECTIONS.businesses),
-    fetchDocuments(COLLECTIONS.serviceProviders)
+    fetchDocuments(COLLECTIONS.serviceProviders),
+    fetchDocuments(COLLECTIONS.reviews).catch(() => [])
   ]);
 
-  return [...businesses, ...providers];
+  const stats = {};
+  reviews.forEach((r) => {
+    const rating = Number(r.rating);
+    if (!r.listingId || !Number.isFinite(rating)) return;
+    if (!stats[r.listingId]) stats[r.listingId] = { total: 0, count: 0 };
+    stats[r.listingId].total += rating;
+    stats[r.listingId].count += 1;
+  });
+
+  return [...businesses, ...providers].map((item) => {
+    const s = stats[item.id];
+    return {
+      ...item,
+      ratingCount: s ? s.count : 0,
+      ratingAvg: s ? Number((s.total / s.count).toFixed(1)) : 0
+    };
+  });
 }
