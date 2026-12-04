@@ -19,7 +19,6 @@ export async function addServiceOrBusiness(listingData, currentUser) {
 
   const cleanPayload = {
     ownerUid: currentUser.uid,
-    ownerEmail: currentUser.email || "",
     title: String(listingData.title || "").trim(),
     categoryId: String(listingData.categoryId || "services").trim(),
     city: String(listingData.city || "").trim(),
