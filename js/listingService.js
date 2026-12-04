@@ -36,7 +36,7 @@ export async function addServiceOrBusiness(listingData, currentUser) {
     cleanPayload.longitude = longitude;
   }
 
-    const subCategoryId = String(listingData.subCategoryId || "").trim();
+  const subCategoryId = String(listingData.subCategoryId || "").trim();
   if (subCategoryId) {
     cleanPayload.subCategoryId = subCategoryId;
   }
