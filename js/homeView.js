@@ -161,7 +161,7 @@ export function renderTabView(tabName, authState = null) {
         آپ کی لوکیشن صرف آپ کے فون میں رہتی ہے، کہیں محفوظ نہیں ہوتی۔
       </p>
     `;
-            container.appendChild(verifiedCard);
+    container.appendChild(nearbyCard);
 
     const ratingCard = document.createElement("section");
     ratingCard.className = "card";
