@@ -1,3 +1,4 @@
+import { renderReportForm } from "./reportView.js";
 import {
   JOB_TYPES,
   getJobTypeLabel,
@@ -34,7 +35,7 @@ function formatDate(job) {
   return "";
 }
 
-function buildJobCard(job, isMine, handlers) {
+function buildJobCard(job, isMine, handlers, authState) {
   const card = document.createElement("article");
   card.style.cssText =
     "border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafafa;";
@@ -77,7 +78,31 @@ function buildJobCard(job, isMine, handlers) {
     ${job.salary ? `<p style="margin: 0 0 4px; font-size: 0.85rem; color: #0f766e;"><strong>تنخواہ:</strong> ${job.salary}</p>` : ""}
     <p style="margin: 0 0 4px; font-size: 0.9rem; line-height: 1.5;">${job.description || ""}</p>
     ${dateText ? `<p style="margin: 0; font-size: 0.75rem; color: #9ca3af;">پوسٹ کی تاریخ: ${dateText}</p>` : ""}
-    <div>${contactHtml}${ownerHtml}</div>
+        <div class="actions-row">${contactHtml}${ownerHtml}</div>
+    <div class="report-mount"></div>
+  `;
+
+  if (!isMine) {
+    const actionsRow = card.querySelector(".actions-row");
+    const reportBtn = document.createElement("button");
+    reportBtn.type = "button";
+    reportBtn.textContent = "🚩 رپورٹ";
+    reportBtn.style.cssText =
+      ACTION_STYLE + " background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;";
+    actionsRow.appendChild(reportBtn);
+
+    const reportMount = card.querySelector(".report-mount");
+    let reportOpen = false;
+    reportBtn.addEventListener("click", () => {
+      if (reportOpen) {
+        reportMount.innerHTML = "";
+        reportOpen = false;
+        return;
+      }
+      reportOpen = true;
+      renderReportForm(reportMount, job, authState, "job");
+    });
+  }
   `;
 
   if (isMine) {
@@ -221,7 +246,7 @@ export function renderJobsSection(container, authState) {
     statusEl.style.color = "#6b7280";
     statusEl.textContent = `کل نوکریاں: ${filtered.length}`;
     filtered.forEach((job) => {
-      listEl.appendChild(buildJobCard(job, false, null));
+            listEl.appendChild(buildJobCard(job, false, null, authState));
     });
   };
 
