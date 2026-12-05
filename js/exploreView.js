@@ -1,10 +1,18 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { getAllListings } from "./listingService.js";
 import { renderJobsSection } from "./jobsView.js";
+import { renderCommunitySection } from "./communityView.js";
 
-export async function renderExploreSection(container, authState = null) {
-  if (!container) return;
+const EXPLORE_SECTIONS = [
+  { id: "summary", label: "خلاصہ" },
+  { id: "jobs", label: "💼 نوکریاں" },
+  { id: "community", label: "👥 کمیونٹی" }
+];
 
+// لاگ ان وغیرہ کے بعد صفحہ دوبارہ بنے تو بھی چنا ہوا حصہ یاد رہے
+let activeSection = "summary";
+
+async function renderSummary(container) {
   const section = document.createElement("section");
   section.className = "card";
   section.innerHTML = `
@@ -14,9 +22,6 @@ export async function renderExploreSection(container, authState = null) {
     <div id="explore-categories-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;"></div>
   `;
   container.appendChild(section);
-
-  // نوکریوں کا حصہ فوراً شامل کریں تاکہ ترتیب درست رہے
-  renderJobsSection(container, authState);
 
   const statusEl = section.querySelector("#explore-stats-status");
   const gridEl = section.querySelector("#explore-categories-grid");
@@ -40,4 +45,52 @@ export async function renderExploreSection(container, authState = null) {
     statusEl.style.color = "#dc2626";
     statusEl.textContent = "معلومات لوڈ کرنے میں مسئلہ آیا: " + err.message;
   }
+}
+
+export function renderExploreSection(container, authState = null) {
+  if (!container) return;
+
+  const navCard = document.createElement("section");
+  navCard.className = "card";
+  navCard.style.cssText += "display: flex; flex-wrap: wrap; gap: 8px;";
+  container.appendChild(navCard);
+
+  const mount = document.createElement("div");
+  container.appendChild(mount);
+
+  const buttons = {};
+
+  const paintButtons = () => {
+    EXPLORE_SECTIONS.forEach((sec) => {
+      const isActive = sec.id === activeSection;
+      buttons[sec.id].style.cssText = isActive
+        ? "background: #0f766e; color: #ffffff; border: 1px solid #0f766e; border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; cursor: pointer;"
+        : "background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; cursor: pointer;";
+    });
+  };
+
+  const showSection = (id) => {
+    activeSection = id;
+    paintButtons();
+    mount.innerHTML = "";
+
+    if (id === "jobs") {
+      renderJobsSection(mount, authState);
+    } else if (id === "community") {
+      renderCommunitySection(mount, authState);
+    } else {
+      renderSummary(mount);
+    }
+  };
+
+  EXPLORE_SECTIONS.forEach((sec) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = sec.label;
+    btn.addEventListener("click", () => showSection(sec.id));
+    buttons[sec.id] = btn;
+    navCard.appendChild(btn);
+  });
+
+  showSection(activeSection);
 }
