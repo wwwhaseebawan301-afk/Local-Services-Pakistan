@@ -1,3 +1,4 @@
+import { renderReportForm } from "./reportView.js";
 import {
   POST_TYPES,
   getPostTypeLabel,
@@ -34,7 +35,7 @@ function formatDate(post) {
   return "";
 }
 
-function buildPostCard(post, isMine, handlers) {
+function buildPostCard(post, isMine, handlers, authState) {
   const card = document.createElement("article");
   card.style.cssText =
     "border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafafa;";
@@ -76,7 +77,31 @@ function buildPostCard(post, isMine, handlers) {
     <p style="margin: 0 0 4px; font-size: 0.85rem; color: #4b5563;">📍 ${place || "مقام درج نہیں"}</p>
     <p style="margin: 0 0 4px; font-size: 0.9rem; line-height: 1.5;">${post.description || ""}</p>
     ${dateText ? `<p style="margin: 0; font-size: 0.75rem; color: #9ca3af;">پوسٹ کی تاریخ: ${dateText}</p>` : ""}
-    <div>${contactHtml}${ownerHtml}</div>
+        <div class="actions-row">${contactHtml}${ownerHtml}</div>
+    <div class="report-mount"></div>
+  `;
+
+  if (!isMine) {
+    const actionsRow = card.querySelector(".actions-row");
+    const reportBtn = document.createElement("button");
+    reportBtn.type = "button";
+    reportBtn.textContent = "🚩 رپورٹ";
+    reportBtn.style.cssText =
+      ACTION_STYLE + " background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;";
+    actionsRow.appendChild(reportBtn);
+
+    const reportMount = card.querySelector(".report-mount");
+    let reportOpen = false;
+    reportBtn.addEventListener("click", () => {
+      if (reportOpen) {
+        reportMount.innerHTML = "";
+        reportOpen = false;
+        return;
+      }
+      reportOpen = true;
+      renderReportForm(reportMount, post, authState, "communityPost");
+    });
+  }
   `;
 
   if (isMine) {
@@ -218,7 +243,7 @@ export function renderCommunitySection(container, authState) {
     statusEl.style.color = "#6b7280";
     statusEl.textContent = `کل پوسٹس: ${filtered.length}`;
     filtered.forEach((post) => {
-      listEl.appendChild(buildPostCard(post, false, null));
+            listEl.appendChild(buildPostCard(post, false, null, authState));
     });
   };
 
