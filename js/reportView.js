@@ -1,6 +1,6 @@
 import { reportListing, REPORT_REASONS } from "./reportService.js";
 
-export function renderReportForm(container, listing, authState) {
+export function renderReportForm(container, listing, authState, targetType = "listing") {
   if (!container) return;
 
   if (!authState || !authState.user) {
@@ -37,7 +37,8 @@ export function renderReportForm(container, listing, authState) {
         listing,
         container.querySelector(".rep-reason").value,
         container.querySelector(".rep-details").value,
-        authState.user
+        authState.user,
+        targetType
       );
       form.style.display = "none";
       msgEl.textContent = "شکریہ، آپ کی رپورٹ موصول ہو گئی۔";
