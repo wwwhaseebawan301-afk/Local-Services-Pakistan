@@ -63,7 +63,7 @@ export function renderTabView(tabName, authState = null) {
   }
 
     if (tabName === "explore") {
-    renderExploreSection(container);
+        renderExploreSection(container, authState);
     return;
   }
 
