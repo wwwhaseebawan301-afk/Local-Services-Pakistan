@@ -14,7 +14,13 @@ export const REPORT_REASONS = [
   { id: "other", label: "کوئی اور وجہ" }
 ];
 
-export async function reportListing(listing, reasonId, details, currentUser) {
+export async function reportListing(
+  listing,
+  reasonId,
+  details,
+  currentUser,
+  targetType = "listing"
+) {
   if (!currentUser || !currentUser.uid) {
     throw new Error("رپورٹ کرنے کے لیے پہلے لاگ ان کریں۔");
   }
@@ -37,6 +43,7 @@ export async function reportListing(listing, reasonId, details, currentUser) {
       listingId: listing.id,
       listingTitle: String(listing.title || ""),
       listingOwnerUid: String(listing.ownerUid || ""),
+      targetType,
       reporterUid: currentUser.uid,
       reason: reasonId,
       details: cleanDetails,
