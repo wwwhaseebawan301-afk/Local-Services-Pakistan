@@ -1,7 +1,8 @@
 import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { getAllListings } from "./listingService.js";
+import { renderJobsSection } from "./jobsView.js";
 
-export async function renderExploreSection(container) {
+export async function renderExploreSection(container, authState = null) {
   if (!container) return;
 
   const section = document.createElement("section");
@@ -13,6 +14,9 @@ export async function renderExploreSection(container) {
     <div id="explore-categories-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;"></div>
   `;
   container.appendChild(section);
+
+  // نوکریوں کا حصہ فوراً شامل کریں تاکہ ترتیب درست رہے
+  renderJobsSection(container, authState);
 
   const statusEl = section.querySelector("#explore-stats-status");
   const gridEl = section.querySelector("#explore-categories-grid");
