@@ -87,18 +87,20 @@ export async function deleteMyAccount(password) {
   const uid = user.uid;
 
   // 2) اس کی لسٹنگز، پسندیدہ اور ریویوز مٹانا
-  const [businesses, providers, favorites, reviews] = await Promise.all([
+    const [businesses, providers, favorites, reviews, jobs] = await Promise.all([
     fetchDocuments(COLLECTIONS.businesses, "ownerUid", "==", uid),
     fetchDocuments(COLLECTIONS.serviceProviders, "ownerUid", "==", uid),
     fetchDocuments(COLLECTIONS.favorites, "userUid", "==", uid),
-    fetchDocuments(COLLECTIONS.reviews, "userUid", "==", uid)
+    fetchDocuments(COLLECTIONS.reviews, "userUid", "==", uid),
+    fetchDocuments(COLLECTIONS.jobs, "ownerUid", "==", uid)
   ]);
 
   const deletions = [
     ...businesses.map((d) => deleteDoc(doc(db, COLLECTIONS.businesses, d.id))),
     ...providers.map((d) => deleteDoc(doc(db, COLLECTIONS.serviceProviders, d.id))),
     ...favorites.map((d) => deleteDoc(doc(db, COLLECTIONS.favorites, d.id))),
-    ...reviews.map((d) => deleteDoc(doc(db, COLLECTIONS.reviews, d.id)))
+        ...reviews.map((d) => deleteDoc(doc(db, COLLECTIONS.reviews, d.id))),
+    ...jobs.map((d) => deleteDoc(doc(db, COLLECTIONS.jobs, d.id)))
   ];
   await Promise.all(deletions);
 
