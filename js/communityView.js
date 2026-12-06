@@ -102,7 +102,6 @@ function buildPostCard(post, isMine, handlers, authState) {
       renderReportForm(reportMount, post, authState, "communityPost");
     });
   }
-  `;
 
   if (isMine) {
     const toggleBtn = card.querySelector(".post-toggle-btn");
