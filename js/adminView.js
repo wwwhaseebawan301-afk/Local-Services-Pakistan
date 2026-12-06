@@ -21,6 +21,7 @@ function reasonLabel(reasonId) {
 function targetTypeLabel(type) {
   if (type === "job") return "💼 نوکری";
   if (type === "communityPost") return "👥 کمیونٹی پوسٹ";
+  if (type === "property") return "🏠 پراپرٹی";
   return "🏪 لسٹنگ";
 }
 
@@ -70,7 +71,7 @@ export async function renderAdminSection(container, authState) {
           "border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; margin-top: 8px; background: #f9fafb; font-size: 0.85rem;";
         card.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <strong>${targetTypeLabel(rep.targetType)}: ${rep.listingTitle || "بغیر نام"}</strong>
+            <strong>${targetTypeLabel(rep.targetType)}: ${rep.listingTitle || "بغیر نام"}</strong>
             <span style="background: ${info.bg}; color: ${info.color}; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem;">${info.label}</span>
           </div>
           <p style="margin: 6px 0 0;"><strong>وجہ:</strong> ${reasonLabel(rep.reason)}</p>
@@ -97,14 +98,16 @@ export async function renderAdminSection(container, authState) {
             delBtn.disabled = true;
             if (disBtn) disBtn.disabled = true;
             try {
-                            if (rep.targetType === "job") {
+              if (rep.targetType === "job") {
                 await deleteDoc(doc(db, COLLECTIONS.jobs, rep.listingId));
               } else if (rep.targetType === "communityPost") {
                 await deleteDoc(doc(db, COLLECTIONS.communityPosts, rep.listingId));
+              } else if (rep.targetType === "property") {
+                await deleteDoc(doc(db, COLLECTIONS.properties, rep.listingId));
               } else {
                 await deleteDoc(doc(db, COLLECTIONS.businesses, rep.listingId));
                 await deleteDoc(doc(db, COLLECTIONS.serviceProviders, rep.listingId));
-                            }
+              }
               await updateDoc(doc(db, COLLECTIONS.reports, rep.id), {
                 status: "resolved"
               });
