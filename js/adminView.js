@@ -22,6 +22,7 @@ function targetTypeLabel(type) {
   if (type === "job") return "💼 نوکری";
   if (type === "communityPost") return "👥 کمیونٹی پوسٹ";
   if (type === "property") return "🏠 پراپرٹی";
+  if (type === "marketItem") return "🛒 خرید و فروخت";
   return "🏪 لسٹنگ";
 }
 
@@ -104,6 +105,8 @@ export async function renderAdminSection(container, authState) {
                 await deleteDoc(doc(db, COLLECTIONS.communityPosts, rep.listingId));
               } else if (rep.targetType === "property") {
                 await deleteDoc(doc(db, COLLECTIONS.properties, rep.listingId));
+              } else if (rep.targetType === "marketItem") {
+                await deleteDoc(doc(db, COLLECTIONS.marketplaceListings, rep.listingId));
               } else {
                 await deleteDoc(doc(db, COLLECTIONS.businesses, rep.listingId));
                 await deleteDoc(doc(db, COLLECTIONS.serviceProviders, rep.listingId));
