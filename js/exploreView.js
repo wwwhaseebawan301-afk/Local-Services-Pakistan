@@ -2,11 +2,13 @@ import { MAIN_CATEGORIES } from "./categoriesSection.js";
 import { getAllListings } from "./listingService.js";
 import { renderJobsSection } from "./jobsView.js";
 import { renderCommunitySection } from "./communityView.js";
+import { renderPropertySection } from "./propertyView.js";
 
 const EXPLORE_SECTIONS = [
   { id: "summary", label: "خلاصہ" },
   { id: "jobs", label: "💼 نوکریاں" },
-  { id: "community", label: "👥 کمیونٹی" }
+  { id: "community", label: "👥 کمیونٹی" },
+  { id: "property", label: "🏠 پراپرٹی" }
 ];
 
 // لاگ ان وغیرہ کے بعد صفحہ دوبارہ بنے تو بھی چنا ہوا حصہ یاد رہے
@@ -78,6 +80,8 @@ export function renderExploreSection(container, authState = null) {
       renderJobsSection(mount, authState);
     } else if (id === "community") {
       renderCommunitySection(mount, authState);
+    } else if (id === "property") {
+      renderPropertySection(mount, authState);
     } else {
       renderSummary(mount);
     }
