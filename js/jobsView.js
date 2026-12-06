@@ -103,7 +103,6 @@ function buildJobCard(job, isMine, handlers, authState) {
       renderReportForm(reportMount, job, authState, "job");
     });
   }
-  `;
 
   if (isMine) {
     const toggleBtn = card.querySelector(".job-toggle-btn");
